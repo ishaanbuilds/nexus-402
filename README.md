@@ -1,0 +1,77 @@
+# Nexus-402: Agentic Yield Router on Base
+
+![Base Sepolia](https://img.shields.io/badge/Network-Base_Sepolia-blue?style=flat-square)
+![Protocol](https://img.shields.io/badge/Protocol-x402-black?style=flat-square)
+![SDK](https://img.shields.io/badge/SDK-Python_/_FastAPI-emerald?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-neutral?style=flat-square)
+
+Nexus-402 is a robust middleware SDK that enables developers to instantly gate their AI endpoints behind frictionless x402 micropayments. But it doesn't stop there—Nexus-402 acts as an **Agentic Yield Router**. The moment an API payment is settled, funds are automatically routed into yield-bearing DeFi protocols, allowing developers to earn compounding yield on their API revenue in real-time.
+
+## Features & Value Proposition
+
+- **Pay-Per-Call Monetization:** Easily monetize AI agents and API endpoints at micro-scales (e.g., $0.01 USDC per request).
+- **Auto-Staking Yield:** Incoming payments are automatically deposited into `YieldVault.sol` (our integrated lending vault) to accrue APY seamlessly.
+- **Gasless Off-Chain Signatures:** Users sign EIP-712 payloads off-chain, eliminating UX friction.
+- **Mainnet Ready:** By leveraging Base Layer 2 and a robust backend relayer architecture, the heavy lifting of on-chain settlement is fully abstracted, making this flow 100% production-ready with near-zero fees.
+
+## How It Works
+
+Nexus-402 leverages the HTTP `402 Payment Required` standard natively integrated with Web3 mechanics:
+
+1. **Challenge:** An autonomous AI Agent hits a protected endpoint. The server responds with a `402` and a cryptographic EIP-712 payload.
+2. **Sign:** The agent signs the payload off-chain using its wallet to authorize the payment.
+3. **Retry:** The agent retries the request, attaching the signature in the HTTP headers.
+4. **Settle & Serve:** The Python SDK acts as a relayer, validating the signature and executing the transaction on Base Sepolia. The funds are staked, and the `200 OK` response with the data is served.
+
+## Target Audience
+
+Nexus-402 is built for **API Developers** looking to frictionlessly monetize their infrastructure, and **Autonomous AI Agents** needing a standardized, secure way to programmatically pay for the resources they consume.
+
+## ⚠️ Hackathon MVP Notice & Product Scope
+
+Please note that the Next.js frontend included in this repository is strictly an **MVP testing harness** built for the hackathon judges to visualize the x402 flow in real-time. 
+
+**Our core product is the backend Python SDK (`nexus402`) and the on-chain Yield Router.** 
+
+While the SDK is not yet published to PyPI, the backend of this repository runs the exact code, architecture, and routing process that will be packaged in the final developer release. This full-stack demo exists solely to allow you to interact with our middleware and smart contracts seamlessly.
+
+## Setup Instructions
+
+To run this full-stack application locally, you will need to set up environment variables for both the backend and the frontend. We have provided a `.env.example` file in the root directory for reference.
+
+### 1. Backend (FastAPI + Python SDK)
+
+Navigate to the `ai_backend` directory, create your `.env` file, and set up your virtual environment:
+
+```bash
+cd ai_backend
+# Copy the example env to the backend folder
+cp ../.env.example .env
+
+# Create and activate virtual environment
+python -m venv venv
+# On Windows: .\venv\Scripts\activate
+# On Mac/Linux: source venv/bin/activate
+
+# Install dependencies and run
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+```
+
+*(Note: Open `ai_backend/.env` and insert a testnet `PRIVATE_KEY` to enable on-chain settlement, or set `MOCK_ONCHAIN_SETTLEMENT="true"` to test the flow without gas).*
+
+### 2. Frontend (Next.js Dashboard)
+
+Open a **new terminal** and navigate to the `frontend` directory. Next.js requires its own environment file:
+
+```bash
+cd frontend
+# Copy the example env to the frontend folder
+cp ../.env.example .env.local
+
+# Install and run
+npm install
+npm run dev
+```
+
+Navigate to `http://localhost:3000` to interact with the Nexus-402 dashboard and test the Agentic Yield flow live!

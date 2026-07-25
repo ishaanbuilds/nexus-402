@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus402"
+version = "0.1.0"
+description = "Yield-Bearing x402 Payment Middleware"
+authors = [
+    {name = "Nexus-402 Team"}
+]
+dependencies = [
+    "fastapi>=0.100.0",
+    "web3>=6.0.0",
+    "pydantic>=2.0.0",
+    "eth-account>=0.9.0"
+]
