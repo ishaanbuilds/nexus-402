@@ -35,6 +35,15 @@ Please note that the Next.js frontend included in this repository is strictly an
 
 While the SDK is not yet published to PyPI, the backend of this repository runs the exact code, architecture, and routing process that will be packaged in the final developer release. This full-stack demo exists solely to allow you to interact with our middleware and smart contracts seamlessly.
 
+## 🌐 Path to Mainnet (Real-World Architecture)
+
+While this hackathon MVP utilizes a deployed `MockUSDC` token and a simulated `YieldVault` on Base Sepolia, the production architecture of Nexus-402 is designed to plug directly into live DeFi liquidity. 
+
+In a mainnet environment on Base, the architecture shifts as follows:
+- **Real Assets:** The Python SDK will accept standard **USDC** (or USDbC) on Base.
+- **Live DeFi Integration:** Instead of a mock vault, our `YieldVault.sol` contract will act as a router that directly supplies the incoming USDC to live **Aave V3** or **Compound V3** liquidity pools on Base to generate real compounding APY.
+- **CDP Paymaster:** The backend relayer will utilize the **Coinbase Developer Platform (CDP) Paymaster** to sponsor the transaction gas. This ensures the AI Agent truly pays $0 in ETH gas fees—only the $0.01 USDC API payload is deducted from their wallet via the EIP-712 signature.
+
 ## Setup Instructions
 
 To run this full-stack application locally, you will need to set up environment variables for both the backend and the frontend. We have provided a `.env.example` file in the root directory for reference.
