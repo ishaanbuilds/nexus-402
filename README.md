@@ -46,7 +46,7 @@ In a mainnet environment on Base, the architecture shifts as follows:
 
 ## Setup Instructions
 
-To run this full-stack application locally, you will need to set up environment variables for both the backend and the frontend. We have provided a `.env.example` file in the root directory for reference.
+To run this full-stack application locally, you will need to configure both the backend and frontend.
 
 ### 1. Backend (FastAPI + Python SDK)
 
@@ -67,11 +67,14 @@ pip install -r requirements.txt
 uvicorn main:app --port 8000
 ```
 
-*(Note: Open `ai_backend/.env` and insert a testnet `PRIVATE_KEY` to enable on-chain settlement, or set `MOCK_ONCHAIN_SETTLEMENT="true"` to test the flow without gas).*
+**Configuring `ai_backend/.env`**: Open the file and ensure you have:
+- `PRIVATE_KEY`: A testnet wallet private key to act as the relayer (or set `MOCK_ONCHAIN_SETTLEMENT="true"` to bypass gas fees and simulate settlement).
+- `DEVELOPER_ADDRESS`: Your public address to receive the yields.
+- `BASE_SEPOLIA_RPC_URL`: A valid RPC URL (e.g., `https://sepolia.base.org`).
 
 ### 2. Frontend (Next.js Dashboard)
 
-Open a **new terminal** and navigate to the `frontend` directory. Next.js requires its own environment file:
+Open a **new terminal** and navigate to the `frontend` directory:
 
 ```bash
 cd frontend
@@ -83,4 +86,16 @@ npm install
 npm run dev
 ```
 
-Navigate to `http://localhost:3000` to interact with the Nexus-402 dashboard and test the Agentic Yield flow live!
+**Configuring `frontend/.env.local`**: Ensure these public variables are set so the frontend knows where to route transactions:
+- `NEXT_PUBLIC_USDC_ADDRESS`: The deployed Mock USDC token address on Base Sepolia.
+- `NEXT_PUBLIC_VAULT_ADDRESS`: The deployed YieldVault contract address.
+- `NEXT_PUBLIC_API_URL`: Set to `http://127.0.0.1:8000/api/summarize`.
+
+### 3. Testing the Flow (Localhost)
+
+Once both servers are running, navigate to `http://localhost:3000` in your browser and follow these steps to test the Agentic Yield flow:
+
+1. **Connect Wallet:** Click the connect button in the top right to link your Base Sepolia wallet.
+2. **Mint & Approve:** Use the "Mint 100 USDC" button to get mock tokens, then click "Approve Vault" to grant the smart contract allowance to pull the $0.01 fee.
+3. **Trigger the Agent:** Enter a prompt in the AI section and hit submit.
+4. **Watch the Magic:** You'll see the frontend automatically receive the 402 Challenge, sign the EIP-712 payload off-chain, and submit it to the FastAPI relayer. The UI will instantly update with the returned AI summary and the BaseScan transaction receipt!
