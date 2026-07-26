@@ -44,6 +44,17 @@ In a mainnet environment on Base, the architecture shifts as follows:
 - **Live DeFi Integration:** Instead of a mock vault, our `YieldVault.sol` contract will act as a router that directly supplies the incoming USDC to live **Aave V3** or **Compound V3** liquidity pools on Base to generate real compounding APY.
 - **CDP Paymaster:** The backend relayer will utilize the **Coinbase Developer Platform (CDP) Paymaster** to sponsor the transaction gas. This ensures the AI Agent truly pays $0 in ETH gas fees—only the $0.01 USDC API payload is deducted from their wallet via the EIP-712 signature.
 
+## 🚀 The Complete Real-World Workflow (As an SDK)
+
+As a production-ready middleware, Nexus-402 abstracts all blockchain complexities away from the developer. Here is the exact end-to-end lifecycle of a single API request:
+
+1. **The Request:** An autonomous AI Agent attempts to access the developer's premium API endpoint.
+2. **The 402 Challenge:** The Nexus-402 Python SDK intercepts the request, blocks it, and returns an HTTP `402 Payment Required` along with an EIP-712 signature payload.
+3. **Off-Chain Signature:** The AI Agent signs the payload autonomously off-chain (costing zero gas) and retries the request with the signature in the header.
+4. **The Settlement:** The SDK validates the signature cryptographically. It then acts as a relayer, submitting the transaction to the Base network (sponsored by a CDP Paymaster) to transfer the $0.01 USDC.
+5. **The Yield Engine:** The smart contract intercepts the payment and instantly routes it into a live DeFi lending pool (e.g., Aave V3). The developer's revenue immediately begins generating compounding APY.
+6. **Developer Withdrawal:** At any point, the API Developer can call `withdraw()` on the smart contract to pull their accumulated API revenue **plus** all the accrued DeFi yield directly into their wallet.
+
 ## Setup Instructions
 
 To run this full-stack application locally, you will need to configure both the backend and frontend.
